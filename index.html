@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temperature Chart</title>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+
+<style>
+td {
+  text-align: left;
+}
+table, th, td {
+  border: 1px solid;
+}
+.Parent {
+  display: flex;
+  flex-direction: row;
+}
+.child1 {
+  width: 70%;
+  height: 100vh;
+}
+.child2 {
+  width: 30%;
+  height: 100vh;
+}
+canvas {
+  width: 80% !important;
+  height: 80% !important;
+}
+</style>
+</head>
+
+<body>
+<div class="Parent">
+  <div class="child1">
+    <center>
+      <canvas id="line-chart"></canvas>
+    </center>
+  </div>
+
+  <div class="child2">
+    <center>
+      <h3>Temperature</h3>
+      <table id="my_data" cellpadding="7"></table>
+    </center>
+  </div>
+</div>
+
+<script>
+
+var adres_json = 'https://raw.githubusercontent.com/RFUNN/JSON_Data/main/climate.json';
+var variant = 11;
+var mesyacy = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+getData();
+tableData();
+
+async function getData() {
+  const response = await fetch(adres_json);
+  const data = await response.json();
+
+  var gorod = null;
+  for (var i = 0; i < data.length; i++) {
+    if (data[i].id == variant) {
+      gorod = data[i];
+    }
+  }
+
+  var verh = [];
+  var niz = [];
+  for (var i = 0; i < gorod.monthlyAvg.length; i++) {
+    verh.push(gorod.monthlyAvg[i].high);
+    niz.push(gorod.monthlyAvg[i].low);
+  }
+
+  Chart.defaults.global.defaultFontStyle = 'bold';
+  Chart.defaults.global.defaultFontFamily = '"Lato",sans-serif';
+  Chart.defaults.global.defaultFontColor = "#000";
+  Chart.defaults.global.defaultFontSize = 12;
+
+  new Chart(document.getElementById("line-chart"), {
+    type: 'line',
+    data: {
+      labels: mesyacy,
+      datasets: [
+        {
+          label: "High",
+          borderColor: "red",
+          fill: false,
+          data: verh
+        },
+        {
+          label: "Low",
+          borderColor: "blue",
+          fill: false,
+          data: niz
+        }
+      ]
+    },
+    options: {
+      legend: { display: false },
+      title: {
+        display: true,
+        text: 'Temperature: ' + gorod.city
+      }
+    }
+  });
+}
+
+async function tableData() {
+  const response = await fetch(adres_json);
+  const data = await response.json();
+
+  var gorod = null;
+  for (var i = 0; i < data.length; i++) {
+    if (data[i].id == variant) {
+      gorod = data[i];
+    }
+  }
+
+  let li = '<tr><th>Month</th><th>High</th><th>Low</th></tr>';
+  for (var i = 0; i < gorod.monthlyAvg.length; i++) {
+    li += `<tr>
+      <td>${mesyacy[i]}</td>
+      <td>${gorod.monthlyAvg[i].high}</td>
+      <td>${gorod.monthlyAvg[i].low}</td>
+    </tr>`;
+  }
+
+  document.getElementById("my_data").innerHTML = li;
+}
+</script>
+
+</body>
+</html>
